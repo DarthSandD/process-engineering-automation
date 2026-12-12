@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Engineering Automation - calculators and tooling that show their working</title>
+<meta name="description" content="Engineering calculators, an automation toolkit, and field notes from real projects. Every number shows its formula, its inputs, and its assumptions.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6fd0'/%3E%3Cpath d='M8 22V10h4.5a4 4 0 010 8H11v4z' fill='%23fff'/%3E%3Ccircle cx='23' cy='19' r='3' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap inner">
+    <a class="brand" href="#top">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M8 22V10h4.5a4 4 0 010 8H11v4z" fill="var(--accent-ink)"/><circle cx="23" cy="19" r="3" fill="var(--accent-ink)"/></svg>
+      <span>Process Engineering Automation</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#calculators">Calculators</a>
+      <a href="#toolkit">Toolkit</a>
+      <a href="#work">Case studies</a>
+      <a href="#contact">Contact</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-icon" aria-hidden="true">◐</span><span id="theme-label">Theme</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ------------------------------------------------------------------ hero -->
+<div id="top" class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">For process and building-services engineers</p>
+      <h1>Numbers you can check, not numbers you have to trust.</h1>
+      <p class="lede">
+        Line sizing, pump duty, air and steam flow, exchanger duty - worked in the
+        browser with the formula and every intermediate value on show. No sign-up,
+        no backend, nothing leaves the device. The same calculations ship as a
+        command-line tool for scripts and reports.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#calculators">Open the calculators</a>
+        <a class="btn btn-ghost" href="#toolkit">See the toolkit</a>
+      </div>
+    </div>
+
+    <div class="tiles" aria-label="What is here">
+      <div class="tile">
+        <span class="k">Calculators</span>
+        <span class="v" id="tile-calcs">6</span>
+        <span class="s">hydraulics, pumps, air, steam, duty, units</span>
+      </div>
+      <div class="tile">
+        <span class="k">Checks passing</span>
+        <span class="v" id="tile-tests">36</span>
+        <span class="s">worked by hand against the formulas</span>
+      </div>
+      <div class="tile">
+        <span class="k">Backend</span>
+        <span class="v">none</span>
+        <span class="s">runs entirely in the browser</span>
+      </div>
+      <div class="tile">
+        <span class="k">Dependencies</span>
+        <span class="v">0</span>
+        <span class="s">one HTML file, no framework</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------------ calculators -->
+<section id="calculators" aria-labelledby="calc-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="calc-h">Calculators</h2>
+      <p>
+        Pick a calculation. The result shows the headline number, the working,
+        and a check against the usual design band so you can see at a glance
+        whether the answer is comfortable or tight.
+      </p>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <div class="panel-head"><h3>Calculation</h3></div>
+        <div class="calc-list" role="tablist" aria-label="Choose a calculation" id="calc-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 id="calc-title">Line sizing</h3>
+          <span class="tag" id="calc-tag">hydraulics</span>
+        </div>
+        <div class="panel-body">
+          <form id="calc-form" novalidate></form>
+          <div id="calc-output" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- toolkit -->
+<section id="toolkit" aria-labelledby="toolkit-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="toolkit-h">The automation toolkit</h2>
+      <p>
+        The same formulas, as a command-line tool that a script, a spreadsheet
+        macro, or a report generator can call. Machine-readable output, real exit
+        codes, and one source of truth shared with the page above.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>pec, the CLI</h3>
+        <p>Six calculations with <code>--json</code> output. Non-zero exit on bad input, so pipelines can fail loudly instead of writing a wrong number.</p>
+        <pre class="code" aria-label="Example command"><code>$ node tools/pec.js pipe --flow 10 --dn 50
+velocity         1.28 m/s
+pressureDrop     17.87 kPa
+frictionFactor   0.02284</code></pre>
+        <div class="meta"><span class="tag">node</span><span class="tag">--json</span><span class="tag">exit codes</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Tests that disagree</h3>
+        <p>Expected values are worked by hand from the formula, not copied from the code's own output. A wrong formula fails instead of agreeing with itself.</p>
+        <pre class="code" aria-label="Test output"><code>$ node tools/tests/calc.test.js
+36 passed, 0 failed
+calc.js: all checks pass</code></pre>
+        <div class="meta"><span class="tag">36 checks</span><span class="tag">no test framework</span></div>
+      </div>
+
+      <div class="card">
+        <h3>One source of truth</h3>
+        <p>The page and the CLI import the same <code>calc.js</code>. A number checked in the browser cannot drift from the number a script produces, because there is only one implementation.</p>
+        <pre class="code" aria-label="Shared module"><code>// js/calc.js
+pipeHydraulics() pumpPower()
+airSensibleHeat() steamFlowFromDuty()
+lmtd() convert()</code></pre>
+        <div class="meta"><span class="tag">browser</span><span class="tag">node</span><span class="tag">no build step</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ------------------------------------------------------------------- work -->
+<section id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="work-h">Case studies</h2>
+      <p>
+        Work already shipped and in use, described by what changed rather than by
+        adjectives. Each links to the public source.
+      </p>
+    </div>
+
+    <div class="case">
+      <article class="card">
+        <h3>Screen to CAD, offline</h3>
+        <p>
+          An OCR tool that reads a captured region and turns it into rows, images,
+          or CAD-ready vectors. Portable Windows build, no install, no admin, no
+          background hooks.
+        </p>
+        <div class="before-after">
+          <div class="ba-cell"><span class="n">Manual</span><span class="d">retype a drawing callout</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="ba-cell"><span class="n">Rows + DXF</span><span class="d">one capture</span></div>
+        </div>
+        <div class="meta"><span class="tag">C# WPF</span><span class="tag">Tesseract</span>
+          <a href="https://github.com/DarthSandD/ocr-automation" rel="noopener">source</a></div>
+      </article>
+
+      <article class="card">
+        <h3>Power-system calculations</h3>
+        <p>
+          A single-file suite for electrical engineers: per-unit bases, feeder
+          voltage drop, transformer and fault level, cable sizing, arc-flash to
+          IEEE 1584-2018, with a worked example in every section.
+        </p>
+        <div class="before-after">
+          <div class="ba-cell"><span class="n">17 modules</span><span class="d">one page</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="ba-cell"><span class="n">No backend</span><span class="d">opens offline</span></div>
+        </div>
+        <div class="meta"><span class="tag">IEEE 1584</span><span class="tag">IEC / ANSI</span>
+          <a href="https://github.com/DarthSandD/voltworks-power" rel="noopener">source</a></div>
+      </article>
+
+      <article class="card">
+        <h3>HVAC sizing with real pipe data</h3>
+        <p>
+          Eight building-services calculators using true Schedule 40 inside
+          diameters, Darcy-Weisbach with Haaland, and ASHRAE 62.1 ventilation over
+          26 space types, plus a calculation record for QA.
+        </p>
+        <div class="before-after">
+          <div class="ba-cell"><span class="n">Nominal size</span><span class="d">wrong by up to 20%</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="ba-cell"><span class="n">True ID</span><span class="d">same formula, right bore</span></div>
+        </div>
+        <div class="meta"><span class="tag">ASHRAE 62.1</span><span class="tag">Darcy</span>
+          <a href="https://github.com/DarthSandD/mep-suits" rel="noopener">source</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- contact -->
+<section id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="contact-h">Work with me</h2>
+      <p>
+        If you have a calculation that eats a day a week, or a spec sheet that
+        arrives as a photo, that is the kind of thing I build. Tell me what the
+        spreadsheet does today.
+      </p>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/DarthSandD" rel="noopener">GitHub</a>
+      <a class="btn btn-ghost" href="mailto:triadisetiawan19@gmail.com">Email</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap inner">
+    <span>© 2026 Darren Stywn. Calculations are engineering estimates, not a substitute for a stamped design.</span>
+    <span class="muted">Built without a framework. No trackers.</span>
+  </div>
+</footer>
+
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
