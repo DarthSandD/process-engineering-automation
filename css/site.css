@@ -785,3 +785,41 @@ section + section { border-top: 1px solid var(--rule); }
   .facts { max-width: none; }
   section { padding-block: var(--s6); }
 }
+
+/* ------------------------------------------------------------ vessel figure
+ * The hero figure is the one place on the page with movement, and it earns it:
+ * the vessel's stream follows the flow you enter, so the picture is an input,
+ * not decoration. Everything else on the sheet stays still.
+ */
+.hero__grid--figure {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, .85fr);
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .hero__grid--figure { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .hero__grid--figure .facts { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .hero__grid--figure { grid-template-columns: 1fr; }
+  .hero__grid--figure .facts { grid-column: auto; }
+}
+
+.vessel-figure { margin: 0; }
+.vessel-figure canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 440;
+  cursor: grab;
+  touch-action: pan-y;   /* let the page scroll vertically over the figure */
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  border-radius: 2px;
+}
+.vessel-figure canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.vessel-figure figcaption {
+  margin-top: var(--s2);
+  font-size: .76rem;
+  color: var(--ink-muted);
+  max-width: 34ch;
+}

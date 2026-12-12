@@ -402,6 +402,13 @@
     `;
 
     drawChart(result, values);
+
+    // The figure is the input: flow drives the stream in the 3D vessel.
+    // Normalised against 36 m3/h, which is the pump calculator's default, so
+    // the two sheets agree on what "full" looks like.
+    if (window.VesselScene && (current.id === 'pipe' || current.id === 'pump')) {
+      window.VesselScene.setFlow(values.flowM3h / 36);
+    }
   }
 
   /* ------------------------------------------------------------------ chart */

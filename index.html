@@ -55,7 +55,7 @@
 
 <!-- ------------------------------------------------------------------ hero -->
 <div class="hero">
-  <div class="hero__grid">
+  <div class="hero__grid hero__grid--figure">
     <div>
       <h1>A measurement tool, not a pitch.</h1>
       <p class="hero__lede">
@@ -69,6 +69,13 @@
         <a class="btn btn--line" href="#toolkit">Read how it is checked</a>
       </div>
     </div>
+
+    <figure class="vessel-figure">
+      <canvas id="vessel" width="480" height="440"
+              tabindex="0" role="img"
+              aria-label="A pressure vessel with a top nozzle and a side inlet, drawn in three dimensions. Drag to orbit, or use the arrow keys. The inlet stream speeds up with the flow entered in the calculators."></canvas>
+      <figcaption>Vessel elevation. Drag to orbit, arrow keys when focused. The inlet stream follows the flow you enter below.</figcaption>
+    </figure>
 
     <aside class="facts" aria-label="What is on this sheet">
       <div class="facts__head">Sheet contents</div>
@@ -260,5 +267,6 @@ lmtd()  convert()</pre>
 
 <script src="js/calc.js"></script>
 <script src="js/app.js"></script>
+<script src="js/scene3d.js"></script>
 </body>
 </html>

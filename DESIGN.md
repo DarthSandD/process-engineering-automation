@@ -123,3 +123,31 @@ removes even that.
 - No icon set. The only marks are rules, ticks, and dimension arrows, drawn in
   CSS or SVG.
 - No decorative dots, eyebrow badges, or uppercase wide-tracked labels.
+
+## Amend: the hero figure (Rev C)
+
+The first build read as cheap not because it was sloppy but because it was
+flat: type and rules alone cannot carry a page that is about physical things.
+What the page was missing was the one object an engineer pictures when they
+think about the work.
+
+**The hero figure is an interactive 3D pressure vessel.** It is the one place
+on the sheet that moves, and it earns the movement because the picture is an
+input: the flow entered in the calculators drives the stream through the
+nozzle. That is the difference between a 3D ornament and a 3D tool.
+
+Implementation is deliberately not three.js. The site is dependency-free and
+opens offline, and one lit mesh with a depth sort does not need a scene graph.
+It is drawn on a 2D canvas with a hand-written projection, per-face normals,
+two-term lighting, and painter's-order depth. The cost is stated honestly: no
+shadows, no textures, no post-processing. What it does have is real geometry
+that reacts to a real number.
+
+Motion: the vessel turns slowly on its own, drag orbits it, and arrow keys
+orbit it when focused. Under `prefers-reduced-motion` it renders a single
+static frame and only redraws when an input changes. At 19 ms per frame the
+idle rotation is cheap; when the scene is off screen the browser stops
+requesting frames.
+
+Dials change with the figure: **MOTION 2** (a slow orbit plus a reacting
+stream, both with a purpose), while ENERGY and RHYTHM stay at 2 and 3.
