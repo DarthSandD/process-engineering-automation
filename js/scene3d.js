@@ -30,6 +30,19 @@
   let flow = 1;               // 0..1, set from the calculator
   let t = 0;
 
+
+  /** An axis-aligned box, as six quads. Used for supports and the base plate. */
+  function box({ cx, cy, cz, hx, hy, hz }) {
+    const p = (sx, sy, sz) => [cx + sx * hx, cy + sy * hy, cz + sz * hz];
+    const X0 = -1, X1 = 1, Y0 = -1, Y1 = 1, Z0 = -1, Z1 = 1;
+    STRIPS.push([p(X0, Y0, Z1), p(X1, Y0, Z1), p(X1, Y1, Z1), p(X0, Y1, Z1)]);
+    STRIPS.push([p(X1, Y0, Z0), p(X0, Y0, Z0), p(X0, Y1, Z0), p(X1, Y1, Z0)]);
+    STRIPS.push([p(X1, Y0, Z1), p(X1, Y0, Z0), p(X1, Y1, Z0), p(X1, Y1, Z1)]);
+    STRIPS.push([p(X0, Y0, Z0), p(X0, Y0, Z1), p(X0, Y1, Z1), p(X0, Y1, Z0)]);
+    STRIPS.push([p(X0, Y1, Z1), p(X1, Y1, Z1), p(X1, Y1, Z0), p(X0, Y1, Z0)]);
+    STRIPS.push([p(X0, Y0, Z0), p(X1, Y0, Z0), p(X1, Y0, Z1), p(X0, Y0, Z1)]);
+  }
+
   /* --------------------------------------------------------------- geometry
    * A pressure vessel as quad strips, so each face carries a real normal and
    * the lighting has something to compute. Radius 1, body half-height 1.3.
@@ -62,63 +75,87 @@
     }
   }
 
-  // skirt: a cylinder from the lower cap down to the base plate
-  {
-    const yTop = -1.28, yBot = -1.72, r = 0.62;
-    for (let s = 0; s < SEG; s++) {
-      const a0 = (s / SEG) * Math.PI * 2, a1 = ((s + 1) / SEG) * Math.PI * 2;
-      STRIPS.push([
-        [Math.cos(a0) * r, yTop, Math.sin(a0) * r],
-        [Math.cos(a1) * r, yTop, Math.sin(a1) * r],
-        [Math.cos(a1) * r, yBot, Math.sin(a1) * r],
-        [Math.cos(a0) * r, yBot, Math.sin(a0) * r],
-      ]);
-    }
-  }
-
-  // nozzles as 8-sided tubes, so they are geometry rather than a stroke
-  const NOZZLES = [
-    { p: [0, 1.42, 0], d: [0, 1, 0], len: 0.46, r: 0.16, label: 'TOP NOZZLE' },
-    { p: [0.98, 0.15, 0], d: [1, 0.15, 0], len: 0.46, r: 0.14, label: 'INLET' },
-    { p: [-0.6, -0.62, 0.62], d: [0, 0, 1], len: 0.34, r: 0.1, label: '' },
-  ];
-  for (const n of NOZZLES) {
-    const d = n.d;
-    const len = Math.hypot(d[0], d[1], d[2]);
-    const dz = [d[0] / len, d[1] / len, d[2] / len];
-    // any perpendicular pair
-    let up = Math.abs(dz[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
-    const e1 = [
+  /**
+   * A tube of quads along +axis from a point, with an optional flange ring at
+   * the end. Shared by the nozzles, the saddles and the skirt flange so the
+   * vessel has one vocabulary of parts rather than three ad-hoc shapes.
+   */
+  function tube({ at, dir, len, r, sides = 10, flange = 0, into }) {
+    const l = Math.hypot(dir[0], dir[1], dir[2]);
+    const dz = [dir[0] / l, dir[1] / l, dir[2] / l];
+    const up = Math.abs(dz[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let e1 = [
       up[1] * dz[2] - up[2] * dz[1],
       up[2] * dz[0] - up[0] * dz[2],
       up[0] * dz[1] - up[1] * dz[0],
     ];
     const e1l = Math.hypot(...e1);
-    for (let i = 0; i < 3; i++) e1[i] /= e1l;
+    e1 = e1.map((c) => c / e1l);
     const e2 = [
       dz[1] * e1[2] - dz[2] * e1[1],
       dz[2] * e1[0] - dz[0] * e1[2],
       dz[0] * e1[1] - dz[1] * e1[0],
     ];
-    const N = 8;
-    const ringC = (t, rr) => {
+    const ring = (dist, rr) => {
       const out = [];
-      for (let i = 0; i < N; i++) {
-        const a = (i / N) * Math.PI * 2;
+      for (let i = 0; i < sides; i++) {
+        const a = (i / sides) * Math.PI * 2;
         const u = Math.cos(a) * rr, v = Math.sin(a) * rr;
         out.push([
-          n.p[0] + dz[0] * t + e1[0] * u + e2[0] * v,
-          n.p[1] + dz[1] * t + e1[1] * u + e2[1] * v,
-          n.p[2] + dz[2] * t + e1[2] * u + e2[2] * v,
+          at[0] + dz[0] * dist + e1[0] * u + e2[0] * v,
+          at[1] + dz[1] * dist + e1[1] * u + e2[1] * v,
+          at[2] + dz[2] * dist + e1[2] * u + e2[2] * v,
         ]);
       }
       return out;
     };
-    const r0 = ringC(0, n.r), r1 = ringC(n.len, n.r), f1 = ringC(n.len, n.r * 1.55);
+    const r0 = ring(into ? -into : 0, r);
+    const r1 = ring(len, r);
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      STRIPS.push([r0[i], r0[j], r1[j], r1[i]]);
+    }
+    if (flange > 0) {
+      const f0 = ring(len, r * 1.06);
+      const f1 = ring(len + flange, r * 1.55);
+      const f2 = ring(len + flange, r * 1.5);
+      for (let i = 0; i < sides; i++) {
+        const j = (i + 1) % sides;
+        STRIPS.push([f0[i], f0[j], f1[j], f1[i]]);
+        STRIPS.push([f1[i], f1[j], f2[j], f2[i]]);
+      }
+    }
+  }
+
+  const NOZZLES = [
+    { at: [0, 1.34, 0], dir: [0, 1, 0], len: 0.34, r: 0.14, flange: 0.035, label: 'TOP NOZZLE' },
+    { at: [0.94, 0.15, 0], dir: [1, 0.12, 0], len: 0.44, r: 0.13, flange: 0.04, label: 'INLET' },
+    { at: [-0.6, -0.62, 0.6], dir: [0, 0, 1], len: 0.3, r: 0.095, flange: 0.035, label: 'DRAIN' },
+  ];
+  NOZZLES.forEach((n) => tube(n));
+
+  // saddles: two box supports under the shell, the way a horizontal vessel
+  // would sit, here used as feet so the vessel reads as installed plant
+  for (const x of [-0.6, 0.6]) {
+    // width runs along z so the saddle reads as a web under the shell
+    box({ cx: x, cy: -1.5, cz: 0, hx: 0.075, hy: 0.2, hz: 0.34 });
+  }
+  // base plate
+  box({ cx: 0, cy: -1.72, cz: 0, hx: 0.9, hy: 0.04, hz: 0.5 });
+
+  // skirt flange around the lower shell
+  {
+    const y = -1.06, rOut = 0.79, rIn = 0.72;
+    const N = SEG;
+    const top = [], bot = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      top.push([Math.cos(a) * rOut, y + 0.055, Math.sin(a) * rOut]);
+      bot.push([Math.cos(a) * rOut, y - 0.055, Math.sin(a) * rOut]);
+    }
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N;
-      STRIPS.push([r0[i], r0[j], r1[j], r1[i]]);      // barrel
-      STRIPS.push([r1[i], r1[j], f1[j], f1[i]]);      // flange face
+      STRIPS.push([top[i], top[j], bot[j], bot[i]]);
     }
   }
 
@@ -146,8 +183,8 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    scale = Math.min(W / 5.0, H / 4.6);
-    ox = W / 2; oy = H / 2 + 10;
+    scale = Math.min(W / 5.2, H / 4.75);
+    ox = W / 2; oy = H / 2 + 16;
   }
 
   function token(name, fallback) {
@@ -222,9 +259,9 @@
     const sheetRgb = rgb(sheet);
 
     // the base ellipse the vessel stands on
-    const base = S([0, -1.72, 0]);
+    const base = S([0, -1.76, 0]);
     ctx.beginPath();
-    ctx.ellipse(base[0], base[1], 1.12 * scale, 0.32 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(base[0], base[1], 1.12 * scale, 0.30 * scale, 0, 0, Math.PI * 2);
     ctx.setLineDash([3, 4]);
     ctx.strokeStyle = rule;
     ctx.lineWidth = 1;
@@ -260,8 +297,8 @@
     // the stream: dots travelling along the side nozzle, speed from flow
     const nz = NOZZLES[1];
     if (flow > 0.01) {
-      const a = S(nz.p);
-      const b = S([nz.p[0] + nz.d[0] * nz.len * 0.85, nz.p[1] + nz.d[1] * nz.len * 0.85, nz.p[2] + nz.d[2] * nz.len * 0.85]);
+      const a = S(nz.at);
+      const b = S([nz.at[0] + nz.dir[0] * nz.len * 0.85, nz.at[1] + nz.dir[1] * nz.len * 0.85, nz.at[2] + nz.dir[2] * nz.len * 0.85]);
       const barrelR = nz.r * scale * 0.55;
       ctx.save();
       ctx.beginPath();
@@ -290,7 +327,7 @@
     ctx.textBaseline = 'middle';
     for (const n2 of NOZZLES) {
       if (!n2.label) continue;
-      const tip = S([n2.p[0] + n2.d[0] * n2.len, n2.p[1] + n2.d[1] * n2.len, n2.p[2] + n2.d[2] * n2.len]);
+      const tip = S([n2.at[0] + n2.dir[0] * n2.len, n2.at[1] + n2.dir[1] * n2.len, n2.at[2] + n2.dir[2] * n2.len]);
       const right = tip[0] > ox;
       const side = right ? 1 : -1;
       const lx = tip[0] + side * 26;

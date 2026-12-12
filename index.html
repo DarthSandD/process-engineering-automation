@@ -20,7 +20,7 @@
     <div class="titleblock__id">
       <span class="tb-label">Process Engineering Automation</span>
       <p class="tb-title">Calculators that show their working</p>
-      <p class="tb-sub">Line sizing, pump duty, air, steam, exchanger duty, units</p>
+      <p class="tb-sub">Line sizing, pump duty, airflow, steam, exchanger duty, units</p>
     </div>
 
     <div class="titleblock__fields">
@@ -57,12 +57,13 @@
 <div class="hero">
   <div class="hero__grid hero__grid--figure">
     <div>
-      <h1>A measurement tool, not a pitch.</h1>
+      <h1>I got tired of spreadsheets I could not check.</h1>
       <p class="hero__lede">
-        Six calculations an engineer actually runs, worked in the browser with the
-        formula and every intermediate value in view. Nothing leaves the device.
-        The same code runs from the command line, so a figure in a report and a
-        figure on this page come from one implementation.
+        So I built the six calculations I actually run, with the formula and every
+        number in the middle left on the page. Line sizing, pump duty, airflow,
+        steam, exchanger duty, units. Nothing leaves your device, and the same code
+        runs as a command, so the figure in your report matches the one you just
+        checked.
       </p>
       <div class="actions">
         <a class="btn" href="#calculators">Open the calculators</a>
@@ -78,7 +79,7 @@
     </figure>
 
     <aside class="facts" aria-label="What is on this sheet">
-      <div class="facts__head">Sheet contents</div>
+      <div class="facts__head">What is here</div>
       <dl>
         <div class="facts__row"><dt>Calculations</dt><dd>6</dd></div>
         <div class="facts__row"><dt>Test checks</dt><dd>41</dd></div>
@@ -86,10 +87,10 @@
         <div class="facts__row"><dt>Runtime dependencies</dt><dd>0</dd></div>
       </dl>
       <p class="facts__note">
-        The count of 41 is
-        <a href="https://github.com/DarthSandD/process-engineering-automation/blob/main/tools/tests/calc.test.js">the test file</a>
-        in this project, run with <code>node tools/tests/calc.test.js</code>. Each
-        expected value is worked by hand from the formula.
+        41 is the real count of checks in
+        <a href="https://github.com/DarthSandD/process-engineering-automation/blob/main/tools/tests/calc.test.js">the test file</a>.
+        Each expected value is worked by hand from the formula, not copied from the
+        code's own output.
       </p>
     </aside>
   </div>
@@ -103,9 +104,9 @@
       <h2 id="calc-h">The six</h2>
     </div>
     <p>
-      Pick a sheet from the rail. Each result shows the headline figure, the
-      values it came from, and a check against the usual design band, so a
-      comfortable answer and a tight one do not look the same.
+      Pick one from the list. You get the number, the values it came from, and a
+      flag when it lands outside the usual design band, so a comfortable answer
+      and a tight one do not look the same.
     </p>
   </div>
 
@@ -136,9 +137,9 @@
       <h2 id="toolkit-h">One implementation, three ways in</h2>
     </div>
     <p>
-      The page and the command line import the same <code>calc.js</code>. There
-      is no second copy of a formula to drift out of step, which is the failure
-      mode that makes two calculations disagree in the first place.
+      The page and the command line run the same <code>calc.js</code>. There is
+      no second copy to drift out of step, which is how two calculations end up
+      disagreeing in the first place.
     </p>
   </div>
 
@@ -188,8 +189,8 @@ lmtd()  convert()</pre>
       <h2 id="work-h">Three tools in use</h2>
     </div>
     <p>
-      Each entry names what changed and links to the public source. No claim
-      here is a number that cannot be opened and checked.
+      Each one names what changed and links to the source. Nothing here is a
+      number you cannot open and check yourself.
     </p>
   </div>
 
@@ -246,12 +247,12 @@ lmtd()  convert()</pre>
   <div class="signoff">
     <div>
       <p class="dim" style="margin:0 0 .5rem"><span>04 / Sign-off</span></p>
-      <h2 id="contact-h">Have a calculation that eats a day a week?</h2>
-      <p>That is the kind of thing worth automating. Tell me what the spreadsheet does today and I will tell you what it would take to replace it.</p>
+      <h2 id="contact-h">Does one calculation eat a day a week?</h2>
+      <p>That is worth automating. Tell me what the spreadsheet does today and I will tell you what it would take to replace it.</p>
     </div>
     <div class="actions">
-      <a class="btn" href="mailto:triadisetiawan19@gmail.com">Send a description</a>
-      <a class="btn btn--line" href="https://github.com/DarthSandD" rel="noopener">GitHub profile</a>
+      <a class="btn" href="https://github.com/DarthSandD/process-engineering-automation/issues/new">Describe the job</a>
+      <a class="btn btn--line" href="https://github.com/DarthSandD" rel="noopener">See what else I build</a>
     </div>
   </div>
 </section>
@@ -259,7 +260,7 @@ lmtd()  convert()</pre>
 </main>
 
 <footer class="sheet-foot">
-  <span>© 2026 Darren Stywn</span>
+  <span>© 2026 Darren Lieu, Darren Labs</span>
   <span class="code">PEA-01 · Rev B · estimates, not a stamped design</span>
 </footer>
 

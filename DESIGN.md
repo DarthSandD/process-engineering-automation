@@ -151,3 +151,32 @@ requesting frames.
 
 Dials change with the figure: **MOTION 2** (a slow orbit plus a reacting
 stream, both with a purpose), while ENERGY and RHYTHM stay at 2 and 3.
+
+## Amend: Rev D, after reading the knowledge base
+
+The knowledge repo corrected two things that were wrong in Rev C.
+
+**Audience.** `workspace-docs/BRAND_VOICE.md` names the market: teams in
+disrupted industries with energy and power first. The site was written for
+"process and building-services engineers" in the third person, which is the
+voice of a brochure. It is now first person, because that is how the approved
+posts read ("I built something for that").
+
+**Copy rules.** The brand file bans a specific list of words and the em dash.
+The page was already clean on both, checked rather than assumed. The banned
+list is now the check to run before any future copy edit.
+
+**Contact.** The `mailto:` put a personal Gmail in a public repo, which the
+knowledge base's privacy rule and my own earlier flag both call out. Replaced
+with a link to a new issue on the repo, which is a real destination and keeps
+the address out of public source.
+
+**The figure.** Rev C's vessel had no sense of installation. It now has two
+saddles, a base plate and a skirt flange, and the nozzles carry real flanges
+rather than plain tube ends. The scene is built from one `tube()` primitive and
+one `box()` primitive, so a part is a call, not three ad-hoc loops.
+
+Three defects were caught by rendering and looking, not by reading the code:
+the top nozzle's flange overshot the frame, a saddle floated in front of the
+base plate, and the stream code still read the old nozzle property names after
+the geometry was refactored.
