@@ -18,9 +18,9 @@
 <header class="titleblock">
   <div class="titleblock__inner">
     <div class="titleblock__id">
-      <span class="tb-label">Process Engineering Automation</span>
-      <p class="tb-title">Calculators that show their working</p>
-      <p class="tb-sub">Line sizing, pump duty, airflow, steam, exchanger duty, units</p>
+      <p class="tb-title">Process Engineering Automation</p>
+      <p class="tb-sub">Calculators that show their working. Line sizing, pump duty,
+        airflow, steam, exchanger duty, units.</p>
     </div>
 
     <div class="titleblock__fields">
@@ -72,10 +72,14 @@
     </div>
 
     <figure class="vessel-figure">
-      <canvas id="vessel" width="480" height="440"
-              tabindex="0" role="img"
-              aria-label="A pressure vessel with a top nozzle and a side inlet, drawn in three dimensions. Drag to orbit, or use the arrow keys. The inlet stream speeds up with the flow entered in the calculators."></canvas>
-      <figcaption>Vessel elevation. Drag to orbit, arrow keys when focused. The inlet stream follows the flow you enter below.</figcaption>
+      <div class="view">
+        <canvas id="vessel" width="480" height="440"
+                tabindex="0" role="img"
+                aria-label="A pressure vessel with a top nozzle and a side inlet, drawn in three dimensions. Drag to orbit, or use the arrow keys. The inlet stream speeds up with the flow entered in the calculators."></canvas>
+        <span class="view__tag" aria-hidden="true">Elevation</span>
+        <span class="view__src" aria-hidden="true">Drag to orbit</span>
+      </div>
+      <figcaption>The vessel, drawn to your numbers. The inlet stream speeds up as you raise the flow below.</figcaption>
     </figure>
 
     <aside class="facts" aria-label="What is on this sheet">
