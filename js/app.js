@@ -224,14 +224,17 @@
   function buildList() {
     const list = $('#calc-list');
     list.innerHTML = '';
-    CALCULATORS.forEach((c) => {
+    CALCULATORS.forEach((c, i) => {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(c.id === current.id));
       b.dataset.id = c.id;
-      b.innerHTML = '<span class="dot" aria-hidden="true"></span>' + c.name;
+      // The sheet number is a real index of the set, not decoration.
+      b.innerHTML = '<span class="no" aria-hidden="true">' + (i + 1) + '.0</span>'
+        + '<span>' + c.name + '</span>'
+        + '<span class="tag">' + c.tag + '</span>';
       b.addEventListener('click', () => select(c.id));
       li.appendChild(b);
       list.appendChild(li);
@@ -244,7 +247,9 @@
       b.setAttribute('aria-selected', String(b.dataset.id === current.id));
     });
     $('#calc-title').textContent = current.title;
-    $('#calc-tag').textContent = current.tag;
+    const idx = CALCULATORS.indexOf(current) + 1;
+    const no = $('#calc-no');
+    if (no) no.textContent = 'PEA-01.' + idx;
     buildForm();
     render(true);
   }
@@ -330,19 +335,25 @@
 
   function statusBadge(band) {
     if (!band) return '';
-    const icons = { good: '✓', warning: '!', critical: '✕' };
+    // Colour never carries the state alone: a mark and a word ship with it.
+    const marks = { good: 'OK', warning: '!', critical: 'X' };
     const words = { good: 'within band', warning: 'check', critical: 'fails' };
-    return `<span class="status ${band.state}"><span class="ico" aria-hidden="true">${icons[band.state]}</span>${esc(words[band.state])}: ${esc(band.text)}</span>`;
+    return `<span class="check check--${band.state}">`
+      + `<span class="check__mark" aria-hidden="true">${marks[band.state]}</span>`
+      + `${esc(words[band.state])}: ${esc(band.text)}</span>`;
   }
 
   function render() {
     const out = $('#calc-output');
     const values = readInputs();
 
+    // Invalid input is a distinct state with its own message (R-27).
     const invalid = validate(values, readRaw());
     if (invalid) {
-      out.innerHTML = `<div class="result-hero"><span class="label">Check the inputs</span></div>
-        <p class="muted">${esc(invalid)}</p>`;
+      out.innerHTML = `<div class="state">
+        <h4>Check the inputs</h4>
+        <p>${esc(invalid)}</p>
+      </div>`;
       return;
     }
 
@@ -350,38 +361,44 @@
     try {
       result = current.run(values);
     } catch (err) {
-      out.innerHTML = `<div class="result-hero"><span class="label">Cannot compute</span></div>
-        <p class="muted">${esc(err.message)}</p>`;
+      out.innerHTML = `<div class="state state--error">
+        <h4>This combination cannot be computed</h4>
+        <p>${esc(err.message)}</p>
+      </div>`;
       return;
     }
 
-    const unit = current.unitFromResult ? (result.rows ? '' : '') : current.unit;
-    const heroUnit = current.unitFromResult
-      ? (result.unit || '')
-      : current.unit;
+    const heroUnit = current.unitFromResult ? (result.unit || '') : current.unit;
     const hero = current.headline(result);
     const band = current.band ? current.band(result, values) : null;
 
     const rows = current.rows(result).map(([label, value, u]) => {
       const shown = typeof value === 'number' && !Number.isInteger(value)
-        ? (Math.abs(value) < 1 ? value.toPrecision(3) : Number(value).toLocaleString(undefined, { maximumSignificantDigits: 5 }))
+        ? (Math.abs(value) < 1 ? value.toPrecision(3)
+          : Number(value).toLocaleString(undefined, { maximumSignificantDigits: 5 }))
         : value;
-      return `<tr><th scope="row">${esc(label)}</th><td>${esc(shown)}</td><td class="unit">${esc(u || '')}</td></tr>`;
+      return `<tr><th scope="row">${esc(label)}</th><td>${esc(shown)}</td><td class="u">${esc(u || '')}</td></tr>`;
     }).join('');
 
     const steps = (result.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
 
     out.innerHTML = `
-      <div class="result-hero">
-        <span class="num">${esc(hero)}</span>
-        <span class="unit">${esc(heroUnit)}</span>
-        <span class="label">${esc(current.heroLabel)}</span>
+      <div class="readout">
+        <div class="readout__head">
+          <div>
+            <span class="readout__label">${esc(current.heroLabel)}</span>
+            <div class="readout__value">
+              <span class="readout__num">${esc(hero)}</span>
+              <span class="readout__unit">${esc(heroUnit)}</span>
+            </div>
+          </div>
+          ${band ? statusBadge(band) : ''}
+        </div>
+        <table class="schedule"><tbody>${rows}</tbody></table>
+        ${steps ? `<details class="working"><summary>Show the working</summary><ol>${steps}</ol></details>` : ''}
       </div>
-      ${band ? `<div style="margin-bottom:.8rem">${statusBadge(band)}</div>` : ''}
-      <table class="readout"><tbody>${rows}</tbody></table>
-      ${current.note ? `<p class="muted" style="font-size:.8rem;margin:.7rem 0 0">${esc(current.note)}</p>` : ''}
-      ${steps ? `<details class="working"><summary>Show the working</summary><ol>${steps}</ol></details>` : ''}
-      <div class="chart-wrap" id="chart-wrap"></div>
+      ${current.note ? `<p class="muted" style="font-size:.79rem;margin:.6rem 0 0;max-width:62ch">${esc(current.note)}</p>` : ''}
+      <figure class="figure" id="figure"></figure>
     `;
 
     drawChart(result, values);
@@ -394,86 +411,119 @@
    * and the point is direct-labelled with its value.
    */
   function drawChart(result, values) {
-    const wrap = $('#chart-wrap');
+    const wrap = $('#figure');
     if (!wrap) return;
     const css = getComputedStyle(document.documentElement);
-    const surface = css.getPropertyValue('--surface-1').trim();
-    const s1 = css.getPropertyValue('--series-1').trim();
-    const textP = css.getPropertyValue('--text-primary').trim();
-    const textS = css.getPropertyValue('--text-secondary').trim();
-    const grid = css.getPropertyValue('--border').trim();
-    const accent = css.getPropertyValue('--series-2').trim();
-    const muted = css.getPropertyValue('--text-muted').trim();
+    const ink = css.getPropertyValue('--ink').trim() || '#1a1a1a';
+    const ink2 = css.getPropertyValue('--ink-2').trim() || '#4a4d52';
+    const muted = css.getPropertyValue('--ink-muted').trim() || '#6b6f76';
+    const rule = css.getPropertyValue('--rule').trim() || '#d9d5cd';
+    const s1 = css.getPropertyValue('--series-1').trim() || '#1d4ed8';
+    const s2 = css.getPropertyValue('--series-2').trim() || '#c2410c';
+    const s3 = css.getPropertyValue('--series-3').trim() || '#0d9488';
+    const sheet = css.getPropertyValue('--sheet-raised').trim() || '#ffffff';
 
+    // Figure 1: friction loss against flow, with the operating point marked.
     if (current.id === 'pipe') {
       const dn = values.nominalMm;
       const qNow = values.flowM3h;
       const qMax = Math.max(qNow * 1.8, 5);
+      const N = 48;
       const pts = [];
-      const N = 40;
       for (let i = 1; i <= N; i++) {
         const q = (qMax * i) / N;
-        const r = C.pipeHydraulics({ flowM3h: q, nominalMm: dn, lengthM: values.lengthM, fittingsK: values.fittingsK });
+        const r = C.pipeHydraulics({
+          flowM3h: q, nominalMm: dn,
+          lengthM: values.lengthM, fittingsK: values.fittingsK,
+        });
         pts.push([q, r.pressureDrop.value]);
       }
-      const yMax = Math.max(...pts.map((p) => p[1])) * 1.1;
-      const W = 640, H = 260, L = 58, R = 16, T = 14, B = 34;
-      const x = (q) => L + ((q - 0) / qMax) * (W - L - R);
+      const yMax = Math.max(...pts.map((p) => p[1])) * 1.12;
+      const W = 660, H = 292, L = 62, R = 20, T = 34, B = 42;
+      const x = (q) => L + (q / qMax) * (W - L - R);
       const y = (d) => H - B - (d / yMax) * (H - T - B);
       const path = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
 
-      const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * qMax);
-      const yticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * yMax);
-      const px = x(qNow);
-      const py = y(result.pressureDrop.value);
+      const xt = [0, .25, .5, .75, 1].map((f) => f * qMax);
+      const yt = [0, .25, .5, .75, 1].map((f) => f * yMax);
+      const px = x(qNow), py = y(result.pressureDrop.value);
 
+      // A vertical rule from the baseline to the operating point: the drafting
+      // gesture that says "this is the measured distance".
+
+      wrap.style.display = '';
       wrap.innerHTML = `
-        <div class="legend"><span><i style="background:${esc(s1)}"></i>Friction loss</span></div>
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pressure drop against flow for DN${esc(dn)}, rising with the square of flow. Current point ${esc(result.pressureDrop.value)} kilopascals at ${esc(qNow)} cubic metres per hour.">
-          ${yticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="${esc(grid)}" stroke-width="1"/>`).join('')}
-          ${yticks.map((t) => `<text x="${L - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${esc(textS)}">${Math.round(t)}</text>`).join('')}
-          <text x="${L - 8}" y="${T + 2}" text-anchor="end" font-size="11" fill="${esc(muted)}">kPa</text>
+        <div class="legend"><span><i style="background:${esc(s1)}"></i>Friction loss over the run</span>
+        <span><i style="background:${esc(s2)}"></i>Operating point</span></div>
+        <svg viewBox="0 0 ${W} ${H}" role="img"
+             aria-label="Pressure drop against flow for DN${esc(dn)}, rising with roughly the square of flow. Operating point ${esc(result.pressureDrop.value)} kilopascals at ${esc(qNow)} cubic metres per hour.">
+          <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="${esc(rule)}" stroke-width="1"/>
+          <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="${esc(rule)}" stroke-width="1"/>
+          ${yt.map((v) => `<line x1="${L - 4}" x2="${L}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${esc(rule)}" stroke-width="1"/>
+            <text x="${L - 8}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace" fill="${esc(muted)}">${Math.round(v)}</text>`).join('')}
+          ${xt.map((v) => `<line x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="${H - B}" y2="${H - B + 4}" stroke="${esc(rule)}" stroke-width="1"/>
+            <text x="${x(v).toFixed(1)}" y="${H - B + 17}" text-anchor="middle" font-size="10.5" font-family="ui-monospace,monospace" fill="${esc(muted)}">${Number(v.toFixed(1))}</text>`).join('')}
+          <text x="${L}" y="${T - 14}" text-anchor="start" font-size="10" font-family="ui-monospace,monospace" fill="${esc(muted)}">pressure drop, kPa</text>
+          <text x="${(L + (W - R)) / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" font-family="ui-monospace,monospace" fill="${esc(muted)}">flow, m3/h</text>
           <path d="${path}" fill="none" stroke="${esc(s1)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          ${ticks.map((t) => `<text x="${x(t).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="${esc(textS)}">${Number(t.toFixed(1))}</text>`).join('')}
-          <text x="${(L + (W - L - R) / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="11" fill="${esc(muted)}">flow, m³/h</text>
-          <line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${T}" y2="${H - B}" stroke="${esc(muted)}" stroke-width="1" stroke-dasharray="3 3"/>
-          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${esc(accent)}" stroke="${esc(surface)}" stroke-width="2"/>
-          <text x="${(px + 9).toFixed(1)}" y="${(py - 9).toFixed(1)}" font-size="11" font-weight="600" fill="${esc(textP)}">${Math.round(result.pressureDrop.value)} kPa at ${Number(qNow)} m³/h</text>
+          <line x1="${px.toFixed(1)}" y1="${H - B}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${esc(s2)}" stroke-width="1" stroke-dasharray="2 3"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${esc(s2)}" stroke="${esc(sheet)}" stroke-width="2"/>
+          <text x="${(px - 8).toFixed(1)}" y="${(py - 10).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace"
+                font-weight="600" fill="${esc(ink)}">${result.pressureDrop.value} kPa</text>
+          <text x="${(px - 8).toFixed(1)}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace"
+                fill="${esc(muted)}">at ${Number(qNow)} m3/h</text>
         </svg>
-        <p class="chart-caption">Friction loss over this run. The curve rises with roughly the square of flow, so doubling the rate multiplies the loss by about four.</p>
+        <figcaption>
+          <b>Fig. 1.</b> Friction loss over the selected length of DN${esc(dn)}, against flow.
+          The curve rises with roughly the square of flow, so doubling the rate multiplies the
+          loss by about four. The marked point is the current input, and the vertical rule carries
+          it down to the flow axis.
+        </figcaption>
       `;
       return;
     }
 
+    // Figure 2: where the shaft power goes.
     if (current.id === 'pump') {
-      // Energy split: hydraulic work delivered vs losses. Two parts of one whole.
-      const shaft = result.shaftPower.value;
+      const shaft = result.shaftPower.value || 1;
       const hyd = result.hydraulicPower.value;
       const loss = Math.max(shaft - hyd, 0);
-      const total = shaft || 1;
-      const hydPct = (hyd / total) * 100;
-      const lossPct = (loss / total) * 100;
-      const W = 640, H = 74;
-      const barY = 18, barH = 28;
-      const hydW = ((W - 2) * hyd / total);
-      const s3 = css.getPropertyValue('--series-3').trim();
+      const hydPct = (hyd / shaft) * 100;
+      const lossPct = (loss / shaft) * 100;
+      const W = 660, H = 104;
+      const PAD = 6;                 // keeps labels inside the viewBox
+      const barY = 20, barH = 30;
+      const plotW = W - PAD * 2;
+      const hydW = Math.max(plotW * (hyd / shaft), 0);
+      wrap.style.display = '';
       wrap.innerHTML = `
         <div class="legend">
           <span><i style="background:${esc(s1)}"></i>Hydraulic work ${hydPct.toFixed(1)}%</span>
           <span><i style="background:${esc(s3)}"></i>Losses ${lossPct.toFixed(1)}%</span>
         </div>
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Of ${esc(shaft)} kilowatts shaft power, ${esc(hyd)} kilowatts is hydraulic work (${hydPct.toFixed(1)} percent) and ${loss.toFixed(2)} kilowatts is lost (${lossPct.toFixed(1)} percent).">
-          <rect x="0" y="${barY}" width="${W}" height="${barH}" rx="4" fill="${esc(s3)}"/>
-          <rect x="0" y="${barY}" width="${Math.max(hydW - 2, 0).toFixed(1)}" height="${barH}" rx="4" fill="${esc(s1)}"/>
-          <text x="6" y="${barY + barH + 18}" font-size="11" fill="${esc(textS)}">hydraulic ${hyd.toFixed(2)} kW</text>
-          <text x="${W}" y="${barY + barH + 18}" text-anchor="end" font-size="11" fill="${esc(textS)}">losses ${loss.toFixed(2)} kW</text>
+        <svg viewBox="0 0 ${W} ${H}" role="img"
+             aria-label="Of ${esc(shaft)} kilowatts of shaft power, ${esc(hyd)} kilowatts reaches the fluid and ${loss.toFixed(2)} kilowatts is lost.">
+          <rect x="${PAD}" y="${barY}" width="${plotW}" height="${barH}" fill="${esc(s3)}"/>
+          <rect x="${PAD}" y="${barY}" width="${hydW.toFixed(1)}" height="${barH}" fill="${esc(s1)}"/>
+          <line x1="${PAD}" y1="${barY + barH + 5}" x2="${W - PAD}" y2="${barY + barH + 5}" stroke="${esc(rule)}" stroke-width="1"/>
+          <text x="${PAD}" y="${barY + barH + 22}" font-size="10.5" font-family="ui-monospace,monospace" fill="${esc(ink2)}">${hyd.toFixed(2)} kW delivered</text>
+          <text x="${W - PAD}" y="${barY + barH + 22}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace" fill="${esc(ink2)}">${loss.toFixed(2)} kW lost</text>
         </svg>
-        <p class="chart-caption">Shaft power splits into the work the fluid receives and what the pump loses. Raising efficiency moves the boundary, not the hydraulic demand.</p>
+        <figcaption>
+          <b>Fig. 2.</b> Shaft power split into the work the fluid receives and what the pump
+          loses to friction and recirculation. Raising efficiency moves the dividing line, not
+          the hydraulic demand itself.
+        </figcaption>
       `;
       return;
     }
 
+    // Every other calculation: no figure. A chart with no question to answer
+    // is texture, and an empty figure element would be a lie. Blank the
+    // element rather than removing it, because render() recreates the figure
+    // for every calculation and removing it would leave a stale node behind.
     wrap.innerHTML = '';
+    wrap.style.display = 'none';
   }
 
   /* -------------------------------------------------------------------- init */

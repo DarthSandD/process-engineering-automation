@@ -3,105 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Process Engineering Automation - calculators and tooling that show their working</title>
-<meta name="description" content="Engineering calculators, an automation toolkit, and field notes from real projects. Every number shows its formula, its inputs, and its assumptions.">
+<title>Process Engineering Automation - calculators that show their working</title>
+<meta name="description" content="Line sizing, pump duty, air and steam flow, exchanger duty and unit conversion, drawn on a drafting sheet with every formula and intermediate value in view. Same calculations available as a command-line tool.">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="css/site.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6fd0'/%3E%3Cpath d='M8 22V10h4.5a4 4 0 010 8H11v4z' fill='%23fff'/%3E%3Ccircle cx='23' cy='19' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fbfaf7'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%231a1a1a' stroke-width='2'/%3E%3Cpath d='M4 16h6M22 16h6M16 4v6M16 22v6' stroke='%231d4ed8' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="site-header">
-  <div class="wrap inner">
-    <a class="brand" href="#top">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M8 22V10h4.5a4 4 0 010 8H11v4z" fill="var(--accent-ink)"/><circle cx="23" cy="19" r="3" fill="var(--accent-ink)"/></svg>
-      <span>Process Engineering Automation</span>
-    </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#calculators">Calculators</a>
-      <a href="#toolkit">Toolkit</a>
-      <a href="#work">Case studies</a>
-      <a href="#contact">Contact</a>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">
-        <span id="theme-icon" aria-hidden="true">◐</span><span id="theme-label">Theme</span>
-      </button>
-    </nav>
+<div class="wrap sheet">
+
+<!-- title block: the site identifies itself the way a drawing does -->
+<header class="titleblock">
+  <div class="titleblock__inner">
+    <div class="titleblock__id">
+      <span class="tb-label">Process Engineering Automation</span>
+      <p class="tb-title">Calculators that show their working</p>
+      <p class="tb-sub">Line sizing, pump duty, air, steam, exchanger duty, units</p>
+    </div>
+
+    <div class="titleblock__fields">
+      <div class="tb-field">
+        <span class="tb-label">Sheet</span>
+        <span class="tb-val">PEA-01</span>
+      </div>
+      <div class="tb-field">
+        <span class="tb-label">Rev</span>
+        <span class="tb-val">B</span>
+      </div>
+      <div class="tb-field">
+        <span class="tb-label">Checks</span>
+        <span class="tb-val">41 pass</span>
+      </div>
+      <div class="tb-actions">
+        <nav class="tb-nav" aria-label="Sections">
+          <a href="#calculators">Calcs</a>
+          <a href="#toolkit">Toolkit</a>
+          <a href="#work">Work</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main id="main">
 
 <!-- ------------------------------------------------------------------ hero -->
-<div id="top" class="hero">
-  <div class="wrap hero-grid">
+<div class="hero">
+  <div class="hero__grid">
     <div>
-      <p class="eyebrow">For process and building-services engineers</p>
-      <h1>Numbers you can check, not numbers you have to trust.</h1>
-      <p class="lede">
-        Line sizing, pump duty, air and steam flow, exchanger duty - worked in the
-        browser with the formula and every intermediate value on show. No sign-up,
-        no backend, nothing leaves the device. The same calculations ship as a
-        command-line tool for scripts and reports.
+      <h1>A measurement tool, not a pitch.</h1>
+      <p class="hero__lede">
+        Six calculations an engineer actually runs, worked in the browser with the
+        formula and every intermediate value in view. Nothing leaves the device.
+        The same code runs from the command line, so a figure in a report and a
+        figure on this page come from one implementation.
       </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#calculators">Open the calculators</a>
-        <a class="btn btn-ghost" href="#toolkit">See the toolkit</a>
+      <div class="actions">
+        <a class="btn" href="#calculators">Open the calculators</a>
+        <a class="btn btn--line" href="#toolkit">Read how it is checked</a>
       </div>
     </div>
 
-    <div class="tiles" aria-label="What is here">
-      <div class="tile">
-        <span class="k">Calculators</span>
-        <span class="v" id="tile-calcs">6</span>
-        <span class="s">hydraulics, pumps, air, steam, duty, units</span>
-      </div>
-      <div class="tile">
-        <span class="k">Checks passing</span>
-        <span class="v" id="tile-tests">36</span>
-        <span class="s">worked by hand against the formulas</span>
-      </div>
-      <div class="tile">
-        <span class="k">Backend</span>
-        <span class="v">none</span>
-        <span class="s">runs entirely in the browser</span>
-      </div>
-      <div class="tile">
-        <span class="k">Dependencies</span>
-        <span class="v">0</span>
-        <span class="s">one HTML file, no framework</span>
-      </div>
-    </div>
+    <aside class="facts" aria-label="What is on this sheet">
+      <div class="facts__head">Sheet contents</div>
+      <dl>
+        <div class="facts__row"><dt>Calculations</dt><dd>6</dd></div>
+        <div class="facts__row"><dt>Test checks</dt><dd>41</dd></div>
+        <div class="facts__row"><dt>External requests</dt><dd>0</dd></div>
+        <div class="facts__row"><dt>Runtime dependencies</dt><dd>0</dd></div>
+      </dl>
+      <p class="facts__note">
+        The count of 41 is
+        <a href="https://github.com/DarthSandD/process-engineering-automation/blob/main/tools/tests/calc.test.js">the test file</a>
+        in this project, run with <code>node tools/tests/calc.test.js</code>. Each
+        expected value is worked by hand from the formula.
+      </p>
+    </aside>
   </div>
 </div>
 
 <!-- ------------------------------------------------------------ calculators -->
 <section id="calculators" aria-labelledby="calc-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="calc-h">Calculators</h2>
-      <p>
-        Pick a calculation. The result shows the headline number, the working,
-        and a check against the usual design band so you can see at a glance
-        whether the answer is comfortable or tight.
-      </p>
+  <div class="sec-head">
+    <div>
+      <p class="dim"><span>01 / Calculations</span></p>
+      <h2 id="calc-h">The six</h2>
+    </div>
+    <p>
+      Pick a sheet from the rail. Each result shows the headline figure, the
+      values it came from, and a check against the usual design band, so a
+      comfortable answer and a tight one do not look the same.
+    </p>
+  </div>
+
+  <div class="workbench">
+    <div class="rail">
+      <div class="rail__head">Sheet list</div>
+      <ol id="calc-list" role="tablist" aria-label="Choose a calculation"></ol>
     </div>
 
-    <div class="workspace">
-      <div class="panel">
-        <div class="panel-head"><h3>Calculation</h3></div>
-        <div class="calc-list" role="tablist" aria-label="Choose a calculation" id="calc-list"></div>
+    <div class="sheet-panel">
+      <div class="sheet-panel__head">
+        <h3 id="calc-title">Line sizing</h3>
+        <span class="sheet-panel__no" id="calc-no">PEA-01.1</span>
       </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3 id="calc-title">Line sizing</h3>
-          <span class="tag" id="calc-tag">hydraulics</span>
-        </div>
-        <div class="panel-body">
-          <form id="calc-form" novalidate></form>
-          <div id="calc-output" aria-live="polite"></div>
-        </div>
+      <div class="sheet-panel__body">
+        <form id="calc-form" novalidate></form>
+        <div id="calc-output" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -109,138 +123,140 @@
 
 <!-- ---------------------------------------------------------------- toolkit -->
 <section id="toolkit" aria-labelledby="toolkit-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="toolkit-h">The automation toolkit</h2>
-      <p>
-        The same formulas, as a command-line tool that a script, a spreadsheet
-        macro, or a report generator can call. Machine-readable output, real exit
-        codes, and one source of truth shared with the page above.
-      </p>
+  <div class="sec-head">
+    <div>
+      <p class="dim"><span>02 / Toolkit</span></p>
+      <h2 id="toolkit-h">One implementation, three ways in</h2>
     </div>
+    <p>
+      The page and the command line import the same <code>calc.js</code>. There
+      is no second copy of a formula to drift out of step, which is the failure
+      mode that makes two calculations disagree in the first place.
+    </p>
+  </div>
 
-    <div class="grid-3">
-      <div class="card">
-        <h3>pec, the CLI</h3>
-        <p>Six calculations with <code>--json</code> output. Non-zero exit on bad input, so pipelines can fail loudly instead of writing a wrong number.</p>
-        <pre class="code" aria-label="Example command"><code>$ node tools/pec.js pipe --flow 10 --dn 50
+  <div class="procedure">
+    <div class="proc">
+      <span class="proc__no">1.0</span>
+      <div>
+        <h3>Run a calculation</h3>
+        <p>Six commands, with <code>--json</code> for machine-readable output and a non-zero exit on bad input, so a script fails loudly instead of writing a wrong figure into a report.</p>
+      </div>
+      <pre class="proc__demo">$ node tools/pec.js pipe --flow 10 --dn 50
 velocity         1.28 m/s
 pressureDrop     17.87 kPa
-frictionFactor   0.02284</code></pre>
-        <div class="meta"><span class="tag">node</span><span class="tag">--json</span><span class="tag">exit codes</span></div>
-      </div>
+frictionFactor   0.02284</pre>
+    </div>
 
-      <div class="card">
-        <h3>Tests that disagree</h3>
-        <p>Expected values are worked by hand from the formula, not copied from the code's own output. A wrong formula fails instead of agreeing with itself.</p>
-        <pre class="code" aria-label="Test output"><code>$ node tools/tests/calc.test.js
-36 passed, 0 failed
-calc.js: all checks pass</code></pre>
-        <div class="meta"><span class="tag">36 checks</span><span class="tag">no test framework</span></div>
+    <div class="proc">
+      <span class="proc__no">2.0</span>
+      <div>
+        <h3>Check it</h3>
+        <p>Expected values are worked by hand from the formula, not copied from the code's own output. A wrong formula fails the suite instead of agreeing with itself.</p>
       </div>
+      <pre class="proc__demo">$ node tools/tests/calc.test.js
+41 passed, 0 failed
+calc.js: all checks pass</pre>
+    </div>
 
-      <div class="card">
-        <h3>One source of truth</h3>
-        <p>The page and the CLI import the same <code>calc.js</code>. A number checked in the browser cannot drift from the number a script produces, because there is only one implementation.</p>
-        <pre class="code" aria-label="Shared module"><code>// js/calc.js
-pipeHydraulics() pumpPower()
+    <div class="proc">
+      <span class="proc__no">3.0</span>
+      <div>
+        <h3>Read the method</h3>
+        <p>Darcy-Weisbach with Swamee-Jain for pipe friction, Schedule 40 true inside diameters, and a temperature-cross check on the exchanger duty. The working is shown under every result.</p>
+      </div>
+      <pre class="proc__demo">// js/calc.js
+pipeHydraulics()  pumpPower()
 airSensibleHeat() steamFlowFromDuty()
-lmtd() convert()</code></pre>
-        <div class="meta"><span class="tag">browser</span><span class="tag">node</span><span class="tag">no build step</span></div>
-      </div>
+lmtd()  convert()</pre>
     </div>
   </div>
 </section>
 
 <!-- ------------------------------------------------------------------- work -->
 <section id="work" aria-labelledby="work-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="work-h">Case studies</h2>
-      <p>
-        Work already shipped and in use, described by what changed rather than by
-        adjectives. Each links to the public source.
-      </p>
+  <div class="sec-head">
+    <div>
+      <p class="dim"><span>03 / Shipped work</span></p>
+      <h2 id="work-h">Three tools in use</h2>
     </div>
+    <p>
+      Each entry names what changed and links to the public source. No claim
+      here is a number that cannot be opened and checked.
+    </p>
+  </div>
 
-    <div class="case">
-      <article class="card">
+  <div class="ledger">
+    <article class="entry">
+      <div>
         <h3>Screen to CAD, offline</h3>
-        <p>
-          An OCR tool that reads a captured region and turns it into rows, images,
-          or CAD-ready vectors. Portable Windows build, no install, no admin, no
-          background hooks.
-        </p>
-        <div class="before-after">
-          <div class="ba-cell"><span class="n">Manual</span><span class="d">retype a drawing callout</span></div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="ba-cell"><span class="n">Rows + DXF</span><span class="d">one capture</span></div>
-        </div>
-        <div class="meta"><span class="tag">C# WPF</span><span class="tag">Tesseract</span>
-          <a href="https://github.com/DarthSandD/ocr-automation" rel="noopener">source</a></div>
-      </article>
+        <p>Reads a captured region and turns it into rows, an image, or CAD-ready vectors. Portable Windows build, no install, no admin rights, no background hooks.</p>
+      </div>
+      <div class="entry__measure">
+        <span class="measure"><span class="measure__k">Before</span><span class="measure__v">retype a callout by hand</span></span>
+        <span class="measure"><span class="measure__k">After</span><span class="measure__v">one capture to rows + DXF</span></span>
+      </div>
+      <div class="entry__links">
+        <a href="https://github.com/DarthSandD/ocr-automation" rel="noopener">source</a>
+        <span class="muted">C# / WPF, Tesseract</span>
+      </div>
+    </article>
 
-      <article class="card">
+    <article class="entry">
+      <div>
         <h3>Power-system calculations</h3>
-        <p>
-          A single-file suite for electrical engineers: per-unit bases, feeder
-          voltage drop, transformer and fault level, cable sizing, arc-flash to
-          IEEE 1584-2018, with a worked example in every section.
-        </p>
-        <div class="before-after">
-          <div class="ba-cell"><span class="n">17 modules</span><span class="d">one page</span></div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="ba-cell"><span class="n">No backend</span><span class="d">opens offline</span></div>
-        </div>
-        <div class="meta"><span class="tag">IEEE 1584</span><span class="tag">IEC / ANSI</span>
-          <a href="https://github.com/DarthSandD/voltworks-power" rel="noopener">source</a></div>
-      </article>
+        <p>Per-unit bases, feeder voltage drop, transformer and fault level, cable sizing, and arc-flash to IEEE 1584-2018, with a worked example in every section of the page.</p>
+      </div>
+      <div class="entry__measure">
+        <span class="measure"><span class="measure__k">Before</span><span class="measure__v">a workbook per study</span></span>
+        <span class="measure"><span class="measure__k">After</span><span class="measure__v">one page, opens offline</span></span>
+      </div>
+      <div class="entry__links">
+        <a href="https://github.com/DarthSandD/voltworks-power" rel="noopener">source</a>
+        <span class="muted">IEEE 1584, IEC / ANSI</span>
+      </div>
+    </article>
 
-      <article class="card">
+    <article class="entry">
+      <div>
         <h3>HVAC sizing with real pipe data</h3>
-        <p>
-          Eight building-services calculators using true Schedule 40 inside
-          diameters, Darcy-Weisbach with Haaland, and ASHRAE 62.1 ventilation over
-          26 space types, plus a calculation record for QA.
-        </p>
-        <div class="before-after">
-          <div class="ba-cell"><span class="n">Nominal size</span><span class="d">wrong by up to 20%</span></div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="ba-cell"><span class="n">True ID</span><span class="d">same formula, right bore</span></div>
-        </div>
-        <div class="meta"><span class="tag">ASHRAE 62.1</span><span class="tag">Darcy</span>
-          <a href="https://github.com/DarthSandD/mep-suits" rel="noopener">source</a></div>
-      </article>
-    </div>
+        <p>Eight building-services calculators using true Schedule 40 inside diameters, Darcy-Weisbach with Haaland, and ASHRAE 62.1 ventilation over 26 space types, plus a calculation record for QA.</p>
+      </div>
+      <div class="entry__measure">
+        <span class="measure"><span class="measure__k">Before</span><span class="measure__v">nominal size as the bore</span></span>
+        <span class="measure"><span class="measure__k">After</span><span class="measure__v">true inside diameter</span></span>
+      </div>
+      <div class="entry__links">
+        <a href="https://github.com/DarthSandD/mep-suits" rel="noopener">source</a>
+        <span class="muted">ASHRAE 62.1, Darcy</span>
+      </div>
+    </article>
   </div>
 </section>
 
 <!-- ---------------------------------------------------------------- contact -->
 <section id="contact" aria-labelledby="contact-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="contact-h">Work with me</h2>
-      <p>
-        If you have a calculation that eats a day a week, or a spec sheet that
-        arrives as a photo, that is the kind of thing I build. Tell me what the
-        spreadsheet does today.
-      </p>
+  <div class="signoff">
+    <div>
+      <p class="dim" style="margin:0 0 .5rem"><span>04 / Sign-off</span></p>
+      <h2 id="contact-h">Have a calculation that eats a day a week?</h2>
+      <p>That is the kind of thing worth automating. Tell me what the spreadsheet does today and I will tell you what it would take to replace it.</p>
     </div>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/DarthSandD" rel="noopener">GitHub</a>
-      <a class="btn btn-ghost" href="mailto:triadisetiawan19@gmail.com">Email</a>
+    <div class="actions">
+      <a class="btn" href="mailto:triadisetiawan19@gmail.com">Send a description</a>
+      <a class="btn btn--line" href="https://github.com/DarthSandD" rel="noopener">GitHub profile</a>
     </div>
   </div>
 </section>
 
 </main>
 
-<footer class="site-footer">
-  <div class="wrap inner">
-    <span>© 2026 Darren Stywn. Calculations are engineering estimates, not a substitute for a stamped design.</span>
-    <span class="muted">Built without a framework. No trackers.</span>
-  </div>
+<footer class="sheet-foot">
+  <span>© 2026 Darren Stywn</span>
+  <span class="code">PEA-01 · Rev B · estimates, not a stamped design</span>
 </footer>
+
+</div>
 
 <script src="js/calc.js"></script>
 <script src="js/app.js"></script>
