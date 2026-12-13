@@ -1,37 +1,42 @@
 /* Process Engineering Automation
  *
- * Direction: DESIGN.md. The site is a drafting sheet. Hairlines, a title
- * block, dimension callouts, tabular figures. Dark mode is an instrument
- * panel (the control-room contribution), charts are numbered figures with
- * captions (the journal contribution).
+ * Direction: DESIGN.md (Rev E). The site is an engineering instrument: a
+ * precision bench tool for people who run numbers at work. Clean white
+ * surfaces, one strong accent, generous spacing, large tabular figures,
+ * light drawn with hairlines rather than gradients. Dark mode is the same
+ * instrument under plant-room light, not a different product.
  *
- * Colour is a system, not a palette of similar values: two cores (sheet and
- * ink) plus one accent (ink blue), three validated data series, and three
- * reserved status colours. Nothing here is a gradient, a glow, or a blur.
+ * What the previous direction got wrong, and why it changed (Rev E): warm
+ * beige paper, tiny tracked-out mono labels and hairline-everywhere read as
+ * an old engineering document. The structure (title block, numbered
+ * procedure, figure captions) stays; the colour and type language is now a
+ * modern instrument.
  *
- * Radii: 2px is a printed corner, 4px is an input well. Nothing is a pill.
+ * Colour: two cores (paper and ink) plus one accent (blue), three validated
+ * data series, and three reserved status colours with a word and a mark.
+ * Radii: 2px for printed corners, 4px for inputs, nothing fully rounded.
  */
 
 :root {
   color-scheme: light;
 
   /* sheet and ink */
-  --sheet:        #faf9f6;
+  --sheet:        #fcfcfd;
   --sheet-raised: #ffffff;
-  --sheet-sunk:   #f1efe9;
-  --ink:          #101216;
-  --ink-2:        #3c4048;
-  --ink-muted:    #5a6069;
-  --rule:         #dddade;
-  --rule-strong:  #a9a29b;
+  --sheet-sunk:   #f4f5f7;
+  --ink:          #0a0b0e;
+  --ink-2:        #3a3f47;
+  --ink-muted:    #61666f;
+  --rule:         #e3e4e8;
+  --rule-strong:  #868a93;   /* 3.4:1 on sheet: a border that reads */
 
   /* the one accent */
-  --accent:      #1d4ed8;
+  --accent:      #2440cf;
   --accent-ink:  #ffffff;
-  --accent-wash: #eaeffc;
+  --accent-wash: #eef1fd;
 
   /* validated data series (all-pairs safe, both modes) */
-  --series-1: #1d4ed8;   /* ink blue */
+  --series-1: #2440cf;   /* ink blue */
   --series-2: #c2410c;   /* redline */
   --series-3: #0d9488;   /* teal */
 
@@ -43,7 +48,7 @@
   --warning-wash: #fbf3e2;
   --critical-wash:#fbeceb;
 
-  --focus: #1d4ed8;
+  --focus: #2440cf;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -59,23 +64,28 @@
   --s8: 5rem;
 
   --measure: 68ch;
+
+  /* elevation: three steps, used only where a surface must lift off the sheet */
+  --lift-1: 0 1px 2px rgba(10, 11, 14, .05), 0 1px 3px rgba(10, 11, 14, .04);
+  --lift-2: 0 2px 4px rgba(10, 11, 14, .05), 0 8px 24px -6px rgba(10, 11, 14, .10);
+  --lift-3: 0 4px 8px rgba(10, 11, 14, .06), 0 18px 48px -12px rgba(10, 11, 14, .16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --sheet:        #131417;
-    --sheet-raised: #1c1e22;
-    --sheet-sunk:   #0f1013;
-    --ink:          #ece9e3;
-    --ink-2:        #adb2bc;
-    --ink-muted:    #8e949f;
-    --rule:         #2e3036;
-    --rule-strong:  #41454f;
+    --sheet:        #0b0c0f;
+    --sheet-raised: #131519;
+    --sheet-sunk:   #08090b;
+    --ink:          #f2f3f5;
+    --ink-2:        #a9aeb8;
+    --ink-muted:    #868c96;
+    --rule:         #24272d;
+    --rule-strong:  #3a3e47;
 
-    --accent:      #5b8af5;
+    --accent:      #6a93f8;
     --accent-ink:  #0c0f14;
-    --accent-wash: #1a2233;
+    --accent-wash: #141b2c;
 
     --series-1: #5b8af5;
     --series-2: #e8734a;
@@ -88,7 +98,10 @@
     --warning-wash: #2a2317;
     --critical-wash:#2c1a1a;
 
-    --focus: #5b8af5;
+    --focus: #6a93f8;
+    --lift-1: 0 1px 2px rgba(0, 0, 0, .4);
+    --lift-2: 0 2px 6px rgba(0, 0, 0, .45), 0 10px 30px -8px rgba(0, 0, 0, .6);
+    --lift-3: 0 4px 10px rgba(0, 0, 0, .5), 0 24px 60px -14px rgba(0, 0, 0, .7);
   }
 }
 
@@ -128,8 +141,11 @@ body {
   font-size: 16px;
   line-height: 1.55;
   color: var(--ink);
-  background: var(--sheet);
+  background: var(--sheet-sunk);
   font-variant-numeric: tabular-nums;
+}
+.sheet {
+  background: var(--sheet);
 }
 
 /* One base-layer affordance rule for every enabled control (R-39). */
@@ -167,7 +183,8 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
  */
 .titleblock {
   border-bottom: 1px solid var(--rule);
-  background: var(--sheet);
+  background: var(--sheet-raised);
+  box-shadow: 0 1px 0 var(--rule);
 }
 .titleblock__inner {
   display: grid;
@@ -213,10 +230,17 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: .1rem;
+  gap: .15rem;
   min-width: 5.5rem;
 }
-.tb-field .tb-label { font-size: .68rem; color: var(--ink-muted); }
+.tb-field .tb-label {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.tb-field .tb-val { font-weight: 600; }
 .tb-field:first-child { border-left: 0; }
 .tb-val {
   font-family: var(--font-mono);
@@ -272,15 +296,16 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
  * result headers, and the chart. One gesture, three sizes.
  */
 .dim {
-  display: flex; align-items: center; gap: .5rem;
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: .7rem;
-  letter-spacing: .1em;
+  display: flex; align-items: center; gap: .55rem;
+  color: var(--accent);
+  font-size: .76rem;
+  font-weight: 640;
+  letter-spacing: .05em;
   text-transform: uppercase;
+  margin: 0 0 .55rem;
 }
-.dim::before, .dim::after {
-  content: ""; height: 1px; background: var(--rule-strong); flex: 1;
+.dim::after {
+  content: ""; height: 1px; background: var(--rule); flex: 1;
 }
 .dim span { flex: none; }
 
@@ -350,18 +375,18 @@ section + section { border-top: 1px solid var(--rule); }
   display: inline-flex; align-items: center; justify-content: center;
   gap: .4rem;
   min-height: 50px;
-  padding: .8rem 1.25rem;
-  border-radius: 3px;
-  font-size: .95rem;
-  font-weight: 620;
-  letter-spacing: -.004em;
+  padding: .8rem 1.35rem;
+  border-radius: 5px;
+  font-size: .96rem;
+  font-weight: 630;
+  letter-spacing: -.006em;
   text-decoration: none;
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--sheet);
-  transition: background-color .15s, color .15s, border-color .15s;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
-.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: var(--lift-1); }
 .btn--line {
   background: transparent; color: var(--ink); border-color: var(--rule-strong);
 }
@@ -370,34 +395,37 @@ section + section { border-top: 1px solid var(--rule); }
 /* measured facts, not marketing stats: each line states what it counts */
 .facts {
   border: 1px solid var(--rule);
-  border-top: 2px solid var(--ink);
+  border-top: 3px solid var(--ink);
+  border-radius: 6px;
   background: var(--sheet-raised);
+  box-shadow: var(--lift-1);
+  overflow: hidden;
 }
 .facts__head {
   padding: var(--s3) var(--s4);
   border-bottom: 1px solid var(--rule);
-  font-family: var(--font-mono);
-  font-size: .68rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  font-size: .78rem;
+  font-weight: 620;
+  letter-spacing: .01em;
+  color: var(--ink);
 }
 .facts dl { margin: 0; }
 .facts__row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--s3);
-  padding: var(--s3) var(--s4);
+  padding: .85rem var(--s4);
   border-bottom: 1px solid var(--rule);
   align-items: baseline;
 }
 .facts__row:last-child { border-bottom: 0; }
-.facts dt { font-size: .85rem; color: var(--ink-2); }
+.facts dt { font-size: .9rem; color: var(--ink-2); }
 .facts dd {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: .95rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 640;
+  letter-spacing: -.02em;
   color: var(--ink);
   text-align: right;
 }
@@ -417,8 +445,10 @@ section + section { border-top: 1px solid var(--rule); }
   display: grid;
   grid-template-columns: 17rem minmax(0, 1fr);
   border: 1px solid var(--rule);
+  border-radius: 8px;
   background: var(--sheet-raised);
-  box-shadow: 0 1px 2px rgba(16, 18, 22, .04);
+  box-shadow: var(--lift-2);
+  overflow: hidden;
 }
 @media (max-width: 860px) { .workbench { grid-template-columns: 1fr; } }
 
@@ -429,11 +459,10 @@ section + section { border-top: 1px solid var(--rule); }
 .rail__head {
   padding: var(--s4);
   border-bottom: 1px solid var(--rule);
-  font-family: var(--font-mono);
-  font-size: .7rem;
-  letter-spacing: .11em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  font-size: .8rem;
+  font-weight: 620;
+  color: var(--ink);
+  letter-spacing: .01em;
 }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail li { border-bottom: 1px solid var(--rule); }
@@ -520,8 +549,10 @@ section + section { border-top: 1px solid var(--rule); }
   color: var(--ink);
   background: var(--sheet);
   border: 1px solid var(--rule-strong);
-  border-radius: 4px;
+  border-radius: 5px;
+  transition: border-color .12s ease, box-shadow .12s ease, background-color .12s ease;
 }
+.field input:hover, .field select:hover { border-color: var(--ink-muted); }
 .field select { font-family: var(--font-sans); }
 .field input:focus, .field select:focus {
   outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus);
@@ -539,7 +570,10 @@ section + section { border-top: 1px solid var(--rule); }
  */
 .readout {
   border: 1px solid var(--rule);
+  border-radius: 6px;
   background: var(--sheet);
+  box-shadow: var(--lift-1);
+  overflow: hidden;
 }
 .readout__head {
   display: flex; align-items: flex-end; justify-content: space-between;
@@ -560,9 +594,9 @@ section + section { border-top: 1px solid var(--rule); }
 .readout__num[data-updated] { opacity: .55; }
 .readout__unit { font-family: var(--font-mono); font-size: .95rem; color: var(--ink-2); }
 .readout__label {
-  font-family: var(--font-mono);
-  font-size: .7rem;
-  letter-spacing: .09em;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
@@ -634,7 +668,14 @@ section + section { border-top: 1px solid var(--rule); }
  * Journal convention: a numbered figure with a caption that states what it
  * shows. The caption is part of the figure, not decoration.
  */
-.figure { margin: var(--s4) 0 0; border-top: 1px solid var(--rule); padding-top: var(--s3); }
+.figure {
+  margin: var(--s4) 0 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sheet-raised);
+  padding: var(--s4);
+  box-shadow: var(--lift-1);
+}
 .figure figcaption {
   margin-top: var(--s2);
   font-size: .78rem;
@@ -724,9 +765,11 @@ section + section { border-top: 1px solid var(--rule); }
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: center;
   border: 1px solid var(--rule);
-  border-top: 2px solid var(--ink);
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
   padding: clamp(1.5rem, 4vw, 2.75rem);
   background: var(--sheet-raised);
+  box-shadow: var(--lift-2);
 }
 @media (max-width: 780px) { .signoff { grid-template-columns: 1fr; } }
 .signoff h2 { margin: 0 0 .4rem; font-size: clamp(1.5rem, 2.8vw, 1.9rem); letter-spacing: -.022em; line-height: 1.14; }
@@ -756,7 +799,7 @@ section + section { border-top: 1px solid var(--rule); }
 @media print {
   .theme-btn, .actions, .rail, .titleblock__fields { display: none; }
   body { background: #fff; color: #000; }
-  .workbench, .readout, .facts { border-color: #999; }
+  .workbench, .readout, .facts, .view, .signoff, .figure { border-color: #999; box-shadow: none; }
   .working[open] ol { display: block; }
 }
 
@@ -801,7 +844,7 @@ section + section { border-top: 1px solid var(--rule); }
  * not decoration. Everything else on the sheet stays still.
  */
 .hero__grid--figure {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .78fr);
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr) minmax(0, .7fr);
   gap: clamp(1.5rem, 3vw, 2.75rem);
   align-items: start;
 }
@@ -818,31 +861,36 @@ section + section { border-top: 1px solid var(--rule); }
 .view {
   position: relative;
   border: 1px solid var(--rule);
-  background: var(--sheet);
+  border-radius: 6px;
+  background: var(--sheet-raised);
+  box-shadow: var(--lift-2);
+  overflow: hidden;
 }
-/* Two corner ticks, drawn above the canvas so they read as sheet marks. */
-.view::before, .view::after {
-  content: "";
-  position: absolute;
-  width: 10px; height: 10px;
-  pointer-events: none;
-  border-color: var(--rule-strong);
-  border-style: solid;
-}
-.view::before { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
-.view::after { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
 .view__tag, .view__src {
   position: absolute;
-  font-family: var(--font-mono);
-  font-size: .64rem;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  font-size: .72rem;
+  font-weight: 560;
+  letter-spacing: .02em;
+  color: var(--ink-2);
   pointer-events: none;
   z-index: 1;
+  display: inline-flex; align-items: center; gap: .4rem;
 }
-.view__tag { top: .55rem; left: 1.15rem; }
-.view__src { bottom: .55rem; right: 1.15rem; text-transform: none; letter-spacing: .04em; }
+.view__tag { top: .8rem; left: 1rem; }
+.view__tag .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); flex: none;
+}
+.view__src {
+  bottom: .8rem; right: 1rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  background: var(--sheet-raised);
+  border: 1px solid var(--rule);
+  padding: .28rem .5rem;
+  border-radius: 3px;
+}
 .vessel-figure canvas {
   display: block;
   width: 100%;

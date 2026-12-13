@@ -180,3 +180,36 @@ Three defects were caught by rendering and looking, not by reading the code:
 the top nozzle's flange overshot the frame, a saddle floated in front of the
 base plate, and the stream code still read the old nozzle property names after
 the geometry was refactored.
+
+## Amend: Rev E, the surface language
+
+Three rounds of fixes did not land, and the repeated complaint was that the
+site still looked cheap. Reading the code instead of guessing found the
+reason: the direction itself had a ceiling. Warm beige paper, hairline
+rules everywhere and small tracked mono labels read as a 2010s engineering
+document, however well the structure worked. The structure stays (title
+block, numbered procedure, figure captions, ledger). The surface language
+changed.
+
+- **Neutrals.** Beige out. Light mode is near-white paper `#fcfcfd` with
+  ink `#0a0b0e`; dark mode is a near-black panel `#0b0c0f`. The sheet sits
+  on a sunk ground, so panels read as objects on a surface instead of text
+  on a page.
+- **Accent.** Ink blue deepened to `#2440cf` (7.6:1 on sheet), used for the
+  section labels, the active rail row, links and the closing panel.
+- **Elevation.** Three lift steps (`--lift-1/2/3`), used on the view panel,
+  the workbench, the readout, the facts panel, the chart figure and the
+  signoff. Nothing else floats, so elevation still signals.
+- **Radii.** Panels 6-8px, buttons and inputs 5px. The printed-corner rule
+  is relaxed for surfaces that are objects rather than paper.
+- **Hero.** The vessel now takes the widest column (1.35 of 3.0) and sits in
+  a lifted panel labelled as a live view. It is the subject, not an
+  illustration between two text columns.
+- **Muted labels.** Small mono tracked labels survive only where they are
+  data (title-block fields, view tag). Section labels are small, coloured
+  and set in the sans.
+- **Contrast rechecked.** Every text pair clears WCAG AA (lowest 5.29:1,
+  muted on sunk). `--rule-strong` was lifted to 3.4:1 so the borders that
+  carry the panel structure actually read.
+
+MOTION stays 2 (the vessel orbit, a reacting stream, hover and focus).
