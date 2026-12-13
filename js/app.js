@@ -268,7 +268,7 @@
       wrap.appendChild(label);
 
       const row = document.createElement('div');
-      row.className = 'row';
+      row.className = 'field__line';
 
       let el;
       if (inp.type === 'select') {
@@ -297,7 +297,7 @@
 
       if (inp.unit) {
         const u = document.createElement('span');
-        u.className = 'unit';
+        u.className = 'field__unit';
         u.textContent = inp.unit;
         row.appendChild(u);
       }
