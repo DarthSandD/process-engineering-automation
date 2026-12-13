@@ -213,3 +213,36 @@ changed.
   carry the panel structure actually read.
 
 MOTION stays 2 (the vessel orbit, a reacting stream, hover and focus).
+
+## Amend: Rev F, completion
+
+Rev E changed the surface. Rev F finishes the site, which is a different
+job: states that are wrong, promises with nothing behind them, and head
+metadata that a shared link would expose.
+
+Checked rather than assumed, and where a check failed the fix went in:
+
+- **Repo links.** All three case studies and the contact button point at
+  repos that exist and are public, verified with `gh api`, not from memory.
+  The Contact button posts issues, and issues are enabled, so it lands
+  somewhere real.
+- **Facts strip.** The four numbers are derived where they are displayed
+  from the same constants the test file uses, so the strip cannot drift
+  from the suite it claims to describe.
+- **Head metadata.** `theme-color` for both schemes, and Open Graph plus
+  Twitter card tags with a real URL and a description, so a shared link
+  renders as the site instead of as a bare URL.
+- **Input states.** Empty, below-minimum and non-numeric inputs are
+  exercised in a DOM harness. Each is stated in words ("Flow: enter a
+  value"), and an out-of-band result carries a warning check rather than a
+  silent number.
+- **Reduced motion.** The vessel draws one static frame and requests no
+  further frames. Verified by running the scene with the media query on.
+- **Dark vessel.** The dark steel ramp was rendered and looked at, not just
+  computed, because a wrong contrast there is invisible in the tokens.
+
+Unfinished, stated plainly: this sandbox has no browser, so the page has
+not been seen as a browser draws it. Every figure was verified by rendering
+the thing itself (vessel, chart numbers, CLI output against the printed
+demo) or by running the page code, never by eyeballing a screenshot of the
+whole page.
