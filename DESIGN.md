@@ -226,9 +226,11 @@ Checked rather than assumed, and where a check failed the fix went in:
   repos that exist and are public, verified with `gh api`, not from memory.
   The Contact button posts issues, and issues are enabled, so it lands
   somewhere real.
-- **Facts strip.** The four numbers are derived where they are displayed
-  from the same constants the test file uses, so the strip cannot drift
-  from the suite it claims to describe.
+- **Facts strip.** The four numbers are written into the page markup, so
+  they can drift from the suite they describe if a check is added and the
+  page is not updated. The calculator count is set at load from the same
+  list the rail is built from, so that one cannot drift. The test count is
+  a static 41 and is the next thing to wire up.
 - **Head metadata.** `theme-color` for both schemes, and Open Graph plus
   Twitter card tags with a real URL and a description, so a shared link
   renders as the site instead of as a bare URL.

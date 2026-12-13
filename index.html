@@ -13,7 +13,12 @@
 <meta property="og:title" content="Calculators that show their working">
 <meta property="og:description" content="Line sizing, pump duty, airflow, steam, exchanger duty, units. Same calculation engine as the command-line tool, with every intermediate value in view. Nothing leaves your device.">
 <meta property="og:url" content="https://darthsandd.github.io/process-engineering-automation/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://darthsandd.github.io/process-engineering-automation/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pressure vessel with top nozzle, inlet and drain, captioned: calculators that show their working.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://darthsandd.github.io/process-engineering-automation/og.png">
 <meta name="twitter:title" content="Calculators that show their working">
 <meta name="twitter:description" content="Line sizing, pump duty, airflow, steam, exchanger duty, units. Every formula and intermediate value in view. Nothing leaves your device.">
 <link rel="stylesheet" href="css/site.css">
@@ -138,6 +143,16 @@
       <div class="sheet-panel__body">
         <form id="calc-form" novalidate></form>
         <div id="calc-output" aria-live="polite"></div>
+        <noscript>
+          <div class="state">
+            <h4>The calculators need JavaScript</h4>
+            <p>They run in the browser so nothing is sent anywhere. With
+              script off, use the command line instead:
+              <code>node tools/pec.js pipe --flow 10 --dn 50</code>. The
+              <a href="https://github.com/DarthSandD/process-engineering-automation">source and the test suite</a>
+              are public, and the method is written out under every result.</p>
+          </div>
+        </noscript>
       </div>
     </div>
   </div>
