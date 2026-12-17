@@ -4,7 +4,6 @@ A working calculator site and command-line toolkit for process and
 building-services engineers. Every result shows its formula, its inputs, and
 the assumptions behind it, so a number can be checked rather than trusted.
 
-Live site: https://darthsandd.github.io/process-engineering-automation/
 
 ## What is in the repo
 
@@ -78,3 +77,6 @@ design, a manufacturer's data, or a code authority having jurisdiction. The
 defaults (standard air density, atmospheric latent heat, water properties at
 20 degrees) are stated on each calculator and should be replaced with project
 values.
+## Support
+
+Process Engineering Automation is maintained by Darren Labs. Use [GitHub Issues](https://github.com/DarthSandD/process-engineering-automation/issues) for bugs and feature requests. For Darren Labs projects and contact routes, see [darrenlabs.pages.dev](https://darrenlabs.pages.dev/).
